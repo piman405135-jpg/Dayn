@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گزارشات انبار</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1211; color: #fff; font-family: sans-serif; padding-bottom: 30px; }
+  .hidden { display: none !important; }
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 14px 15px; background: #1a1f1d; }
+  .header h1 { font-size: 16px; color: #e5e7eb; }
+  .icon-btn { background: #2a312e; border: none; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+
+  .balance-card { margin: 15px; background: #12211c; border: 1px solid #10b981; border-radius: 12px; padding: 15px; }
+  .balance-card .label { font-size: 12px; color: #10b981; margin-bottom: 5px; }
+  .balance-card .value { font-size: 22px; font-weight: bold; color: #10b981; }
+
+  .top-row { display: flex; justify-content: space-between; align-items: center; padding: 0 15px 10px; }
+  .top-row h2 { font-size: 14px; color: #e5e7eb; }
+  .actions { display: flex; gap: 8px; }
+  .filter-btn, .dropdown-btn { background: #1a2421; border: 1px solid #2a3a34; color: #d1d5db; padding: 8px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+  .dropdown { position: relative; }
+  .dropdown-menu { position: absolute; top: 100%; right: 0; margin-top: 5px; background: #1a2421; border: 1px solid #2a3a34; border-radius: 8px; min-width: 130px; z-index: 10; overflow: hidden; }
+  .dropdown-item { padding: 10px 14px; font-size: 12px; color: #d1d5db; cursor: pointer; display: flex; justify-content: space-between; }
+  .dropdown-item:hover { background: #2a312e; }
+  .dropdown-item.active { color: #10b981; }
+
+  .search-box { margin: 0 15px 12px; }
+  .search-box input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334; background: #1a2421; color: #fff; font-size: 13px; }
+
+  .list { padding: 0 15px; }
+  .product-card { background: #1a1f1d; border: 1px solid #2a312e; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .product-card.low-stock { border-color: #f59e0b; background: rgba(245,158,11,0.08); }
+  .product-card.out-of-stock { border-color: #ef4444; background: rgba(239,68,68,0.08); }
+  .product-info h4 { font-size: 14px; color: #e5e7eb; margin-bottom: 5px; }
+  .product-info p { font-size: 12px; color: #9ca3af; }
+  .product-stock { text-align: center; }
+  .product-stock .num { font-size: 18px; font-weight: bold; color: #10b981; }
+  .product-stock .unit { font-size: 11px; color: #9ca3af; margin-top: 2px; }
+  .product-stock.out .num { color: #ef4444; }
+
+  .empty { text-align: center; padding: 60px 15px; color: #9ca3af; }
+  .empty-icon { width: 90px; height: 90px; background: #1a2421; border-radius: 50%; margin: 0 auto 20px; display: flex; justify-content: center; align-items: center; font-size: 40px; }
+
+  .sheet-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 100; display: flex; justify-content: flex-end; align-items: flex-end; }
+  .sheet { background: #1a2421; width: 100%; border-radius: 16px 16px 0 0; padding: 15px; border-top: 1px solid #2a3a34; max-height: 90vh; overflow-y: auto; }
+  .sheet-handle { width: 40px; height: 4px; background: #334; border-radius: 2px; margin: 0 auto 15px; }
+  .sheet h4 { font-size: 13px; color: #9ca3af; margin: 15px 0 8px; }
+  .sheet-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sheet-chip { padding: 8px 14px; border-radius: 20px; border: 1px solid #2a3a34; background: #1a2421; color: #9ca3af; font-size: 12px; cursor: pointer; }
+  .sheet-chip.active { border-color: #10b981; color: #10b981; background: rgba(16,185,129,0.1); }
+  .sheet-btns { display: flex; gap: 10px; margin-top: 20px; }
+  .sheet-btns button { flex: 1; padding: 14px; border-radius: 10px; border: none; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .btn-apply { background: #10b981; color: #fff; }
+  .btn-clear { background: #2a312e; color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>گزارشات انبار</h1>
+  <button class="icon-btn" onclick="window.location.href='home.html'">→</button>
+</div>
+
+<div class="balance-card">
+  <div class="label">● ارزش کل موجودی</div>
+  <div class="value" id="totalValue">0 روپیه</div>
+</div>
+
+<div class="top-row">
+  <h2 id="listTitle">موجودی کالاها</h2>
+  <div class="actions">
+    <button class="filter-btn" onclick="openFilterSheet()">فیلتر ⚙️</button>
+    <div class="dropdown">
+      <button class="dropdown-btn" onclick="toggleDropdown()" id="unitBtn">تعداد ⌄</button>
+      <div class="dropdown-menu hidden" id="dropdownMenu">
+        <div class="dropdown-item active" data-unit="count" onclick="setUnit('count')">تعداد ✓</div>
+        <div class="dropdown-item" data-unit="rupee" onclick="setUnit('rupee')">روپیه</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="جستجوی نام محصول..." oninput="renderProducts()">
+</div>
+
+<div class="list" id="productsList"></div>
+
+<div class="empty hidden" id="emptyMsg">
+  <div class="empty-icon">📦</div>
+  <p id="emptyText">محصولی وجود ندارد</p>
+</div>
+
+<div class="sheet-overlay hidden" id="filterSheet">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h4>وضعیت موجودی</h4>
+    <div class="sheet-chips">
+      <div class="sheet-chip active" data-filter="all" onclick="setFilter('all', this)">همه</div>
+      <div class="sheet-chip" data-filter="instock" onclick="setFilter('instock', this)">موجود</div>
+      <div class="sheet-chip" data-filter="out" onclick="setFilter('out', this)">ناموجود</div>
+    </div>
+    <h4>مرتب سازی بر اساس</h4>
+    <div class="sheet-chips">
+      <div class="sheet-chip active" data-sort="newest" onclick="setSort('newest', this)">جدیدترین</div>
+      <div class="sheet-chip" data-sort="oldest" onclick="setSort('oldest', this)">قدیمی‌ترین</div>
+      <div class="sheet-chip" data-sort="name_asc" onclick="setSort('name_asc', this)">الفبا (آ - ی)</div>
+      <div class="sheet-chip" data-sort="name_desc" onclick="setSort('name_desc', this)">الفبا (ی - آ)</div>
+      <div class="sheet-chip" data-sort="stock_asc" onclick="setSort('stock_asc', this)">کمترین تعداد</div>
+      <div class="sheet-chip" data-sort="stock_desc" onclick="setSort('stock_desc', this)">بیشترین تعداد</div>
+      <div class="sheet-chip" data-sort="value_desc" onclick="setSort('value_desc', this)">بیشترین ارزش</div>
+      <div class="sheet-chip" data-sort="value_asc" onclick="setSort('value_asc', this)">کمترین ارزش</div>
+    </div>
+    <div class="sheet-btns">
+      <button class="btn-apply" onclick="closeFilterSheet()">اعمال فیلتر</button>
+      <button class="btn-clear" onclick="clearFilters()">حذف فیلتر</button>
+    </div>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+if (typeof requireAuth === 'function') { if (!requireAuth()) {} }
+const userId = getUserIdSync();
+let allProducts = [];
+let currentFilter = 'all';
+let currentSort = 'newest';
+let currentUnit = 'count';
+
+function toggleDropdown() {
+  document.getElementById('dropdownMenu').classList.toggle('hidden');
+}
+function setUnit(unit) {
+  currentUnit = unit;
+  document.querySelectorAll('.dropdown-item').forEach(i => {
+    i.classList.toggle('active', i.dataset.unit === unit);
+  });
+  document.getElementById('unitBtn').innerHTML = (unit === 'count' ? 'تعداد' : 'روپیه') + ' ⌄';
+  document.getElementById('dropdownMenu').classList.add('hidden');
+  renderProducts();
+}
+
+function openFilterSheet() { document.getElementById('filterSheet').classList.remove('hidden'); }
+function closeFilterSheet() { document.getElementById('filterSheet').classList.add('hidden'); }
+
+function setFilter(f, el) {
+  currentFilter = f;
+  el.parentElement.querySelectorAll('.sheet-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+function setSort(s, el) {
+  currentSort = s;
+  el.parentElement.querySelectorAll('.sheet-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+function clearFilters() {
+  currentFilter = 'all';
+  currentSort = 'newest';
+  document.querySelectorAll('.sheet-chip').forEach(c => {
+    if (c.dataset.filter === 'all' || c.dataset.sort === 'newest') c.classList.add('active');
+    else c.classList.remove('active');
+  });
+}
+
+async function loadProducts() {
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/products?select=*&user_id=eq.' + userId + '&order=id.desc', {
+      method: 'GET',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + getToken() }
+    });
+    if (!res.ok) { const t = await res.text(); throw new Error(t); }
+    allProducts = await res.json();
+    if (!Array.isArray(allProducts)) allProducts = [];
+    renderProducts();
+  } catch (e) {
+    document.getElementById('productsList').innerHTML = '<div style="color:#ef4444;text-align:center;padding:20px">خطا: ' + e.message + '</div>';
+  }
+}
+
+function renderProducts() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  let filtered = allProducts.filter(p => (p.name || '').toLowerCase().includes(q));
+
+  if (currentFilter === 'instock') {
+    filtered = filtered.filter(p => (Number(p.stock) || 0) > 0);
+  } else if (currentFilter === 'out') {
+    filtered = filtered.filter(p => (Number(p.stock) || 0) <= 0);
+  }
+
+  if (currentSort === 'oldest') filtered.sort((a, b) => a.id - b.id);
+  else if (currentSort === 'newest') filtered.sort((a, b) => b.id - a.id);
+  else if (currentSort === 'name_asc') filtered.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'fa'));
+  else if (currentSort === 'name_desc') filtered.sort((a, b) => (b.name || '').localeCompare(a.name || '', 'fa'));
+  else if (currentSort === 'stock_asc') filtered.sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
+  else if (currentSort === 'stock_desc') filtered.sort((a, b) => (Number(b.stock) || 0) - (Number(a.stock) || 0));
+  else if (currentSort === 'value_desc') filtered.sort((a, b) => ((Number(b.stock) || 0) * (Number(b.price) || 0)) - ((Number(a.stock) || 0) * (Number(a.price) || 0)));
+  else if (currentSort === 'value_asc') filtered.sort((a, b) => ((Number(a.stock) || 0) * (Number(a.price) || 0)) - ((Number(b.stock) || 0) * (Number(b.price) || 0)));
+
+  const totalValue = allProducts.reduce((s, p) => s + (Number(p.price) || 0) * (Number(p.stock) || 0), 0);
+  document.getElementById('totalValue').innerText = formatNumber(totalValue) + ' روپیه';
+
+  const list = document.getElementById('productsList');
+  const empty = document.getElementById('emptyMsg');
+  const emptyText = document.getElementById('emptyText');
+
+  if (filtered.length === 0) {
+    list.innerHTML = '';
+    if (currentFilter === 'out') emptyText.innerText = 'محصول ناموجودی نیست';
+    else if (currentFilter === 'instock') emptyText.innerText = 'محصول موجودی نیست';
+    else if (q) emptyText.innerText = 'محصولی با این نام پیدا نشد';
+    else emptyText.innerText = 'محصولی وجود ندارد';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  list.innerHTML = filtered.map(p => {
+    const stock = Number(p.stock) || 0;
+    const price = Number(p.price) || 0;
+    let cardClass = '';
+    if (stock <= 0) cardClass = 'out-of-stock';
+    else if (stock <= 5) cardClass = 'low-stock';
+
+    const rightSide = currentUnit === 'rupee'
+      ? '<div style="text-align:center"><div style="font-size:13px;color:#10b981;font-weight:bold">' + formatNumber(price * stock) + ' روپیه</div><div style="font-size:11px;color:#9ca3af">ارزش</div></div>'
+      : '<div class="product-stock' + (stock <= 0 ? ' out' : '') + '"><div class="num">' + formatNumber(stock) + '</div><div class="unit">تعداد</div></div>';
+
+    return '<div class="product-card ' + cardClass + '">' +
+      '<div class="product-info">' +
+        '<h4>' + (p.name || '—') + '</h4>' +
+        '<p>قیمت واحد: ' + formatNumber(price) + ' روپیه | موجودی: ' + formatNumber(stock) + ' تعداد</p>' +
+      '</div>' +
+      rightSide +
+    '</div>';
+  }).join('');
+}
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.dropdown')) {
+    document.getElementById('dropdownMenu').classList.add('hidden');
+  }
+});
+
+loadProducts();
+</script>
+</body>
+</html>

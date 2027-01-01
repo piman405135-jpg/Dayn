@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لیست فاکتورها</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1211; color: #fff; font-family: sans-serif; padding-bottom: 80px; }
+  .hidden { display: none !important; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #0f1211; }
+  .top-bar h1 { font-size: 16px; color: #e5e7eb; }
+  .menu-btn { background: #1f2b27; border: none; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 18px; cursor: pointer; }
+
+  .seg-tabs { display: flex; gap: 6px; padding: 10px 15px; }
+  .seg-tab { flex: 1; text-align: center; padding: 10px 6px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: bold; background: #1a2421; border: 1px solid #2a3a34; color: #9ca3af; }
+  .seg-tab.active { background: #fff; color: #0d1211; border-color: #fff; }
+  .seg-tab.sale.active { background: #10b981; color: #fff; border-color: #10b981; }
+  .seg-tab.purchase.active { background: #ef4444; color: #fff; border-color: #ef4444; }
+  .seg-tab.proforma.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+
+  .search-box { margin: 0 15px 10px; }
+  .search-box input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334; background: #1a2421; color: #fff; font-size: 13px; }
+
+  .list-header { display: flex; justify-content: space-between; align-items: center; padding: 0 15px 10px; }
+  .list-header h3 { font-size: 14px; color: #e5e7eb; }
+  .list { padding: 0 15px; }
+
+  .inv-card { border-radius: 12px; padding: 14px; margin-bottom: 10px; border: 1px solid #2a312e; background: #1a1f1d; cursor: pointer; }
+  .inv-card.sale { border-right: 4px solid #10b981; }
+  .inv-card.purchase { border-right: 4px solid #ef4444; }
+  .inv-card.proforma { border-right: 4px solid #3b82f6; }
+  .inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .inv-header h4 { font-size: 14px; color: #e5e7eb; }
+  .inv-type { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
+  .type-sale { background: rgba(16,185,129,0.2); color: #10b981; }
+  .type-purchase { background: rgba(239,68,68,0.2); color: #ef4444; }
+  .type-proforma { background: rgba(59,130,246,0.2); color: #3b82f6; }
+  .inv-meta { display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af; margin-top: 6px; }
+  .inv-total { color: #10b981; font-weight: bold; font-size: 14px; }
+
+  .empty { text-align: center; padding: 60px 15px; color: #9ca3af; }
+
+  .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; display: flex; justify-content: center; align-items: center; padding: 15px; }
+  .modal-content { background: #1a2421; padding: 20px; border-radius: 14px; width: 100%; max-width: 420px; border: 1px solid #2a3a34; max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+  .modal-header h3 { font-size: 16px; }
+  .close { background: #2a312e; border: none; color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 16px; cursor: pointer; }
+
+  .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2a3a34; font-size: 13px; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: #9ca3af; }
+  .detail-value { color: #e5e7eb; font-weight: bold; }
+  .item-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2a3a34; font-size: 12px; }
+  .item-line:last-child { border-bottom: none; }
+
+  .add-btn { position: fixed; bottom: 20px; left: 15px; background: #10b981; color: #fff; border: none; border-radius: 12px; padding: 14px 20px; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(16,185,129,0.4); z-index: 20; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <h1>لیست فاکتورها</h1>
+  <button class="menu-btn" onclick="window.location.href='home.html'">→</button>
+</div>
+
+<div class="seg-tabs">
+  <div class="seg-tab active" data-tab="all" onclick="setTab('all')">همه</div>
+  <div class="seg-tab sale" data-tab="sale" onclick="setTab('sale')">فروش</div>
+  <div class="seg-tab purchase" data-tab="purchase" onclick="setTab('purchase')">خرید</div>
+  <div class="seg-tab proforma" data-tab="proforma" onclick="setTab('proforma')">پیش‌فاکتور</div>
+</div>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="جستجوی نام طرف حساب..." oninput="renderInvoices()">
+</div>
+
+<div class="list-header">
+  <h3 id="listTitle">لیست فاکتورها</h3>
+  <span style="font-size:12px;color:#9ca3af" id="countText">۰ فاکتور</span>
+</div>
+
+<div class="list" id="invoicesList"></div>
+<div class="empty hidden" id="emptyMsg">
+  <div style="font-size:40px;margin-bottom:15px">🧾</div>
+  <p id="emptyText">هنوز فاکتوری ثبت نکردید</p>
+</div>
+
+<button class="add-btn" onclick="window.location.href='invoice.html'">➕ فاکتور جدید</button>
+
+<!-- مودال جزئیات فاکتور -->
+<div class="modal hidden" id="detailModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>جزئیات فاکتور</h3>
+      <button class="close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+if (typeof requireAuth === 'function') { if (!requireAuth()) {} }
+const userId = getUserIdSync();
+let allInvoices = [];
+let activeTab = 'all';
+
+function setTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.seg-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+  });
+  renderInvoices();
+}
+
+async function loadInvoices() {
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/invoices?select=*&user_id=eq.' + userId + '&order=id.desc', {
+      method: 'GET',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + getToken() }
+    });
+    if (!res.ok) { const t = await res.text(); throw new Error(t); }
+    allInvoices = await res.json();
+    if (!Array.isArray(allInvoices)) allInvoices = [];
+    renderInvoices();
+  } catch (e) {
+    document.getElementById('invoicesList').innerHTML = '<div style="color:#ef4444;text-align:center;padding:20px">خطا: ' + e.message + '</div>';
+  }
+}
+
+function renderInvoices() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  let filtered = allInvoices.filter(inv =>
+    (inv.customer_name || inv.contact_name || '').toLowerCase().includes(q)
+  );
+
+  if (activeTab !== 'all') {
+    filtered = filtered.filter(inv => inv.type === activeTab);
+  }
+
+  const list = document.getElementById('invoicesList');
+  const empty = document.getElementById('emptyMsg');
+  const emptyText = document.getElementById('emptyText');
+  const listTitle = document.getElementById('listTitle');
+
+  document.getElementById('countText').innerText = formatNumber(filtered.length) + ' فاکتور';
+
+  if (activeTab === 'sale') listTitle.innerText = 'فاکتورهای فروش';
+  else if (activeTab === 'purchase') listTitle.innerText = 'فاکتورهای خرید';
+  else if (activeTab === 'proforma') listTitle.innerText = 'پیش‌فاکتورها';
+  else listTitle.innerText = 'لیست فاکتورها';
+
+  if (filtered.length === 0) {
+    list.innerHTML = '';
+    if (activeTab === 'sale') emptyText.innerText = 'هنوز فاکتور فروشی ثبت نکردید';
+    else if (activeTab === 'purchase') emptyText.innerText = 'هنوز فاکتور خریدی ثبت نکردید';
+    else if (activeTab === 'proforma') emptyText.innerText = 'هنوز پیش‌فاکتوری ثبت نکردید';
+    else emptyText.innerText = 'هنوز فاکتوری ثبت نکردید';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  const typeNames = { sale: 'فروش', purchase: 'خرید', proforma: 'پیش‌فاکتور' };
+
+  list.innerHTML = filtered.map(inv => {
+    const type = inv.type || 'sale';
+    const typeClass = 'type-' + type;
+    const cardClass = 'inv-card ' + type;
+    const customer = inv.customer_name || inv.contact_name || '—';
+    const dateStr = formatDate(inv.invoice_date || inv.created_at);
+    return '<div class="' + cardClass + '" onclick="showDetail(' + inv.id + ')">' +
+      '<div class="inv-header">' +
+        '<h4>' + customer + '</h4>' +
+        '<span class="inv-type ' + typeClass + '">' + (typeNames[type] || type) + '</span>' +
+      '</div>' +
+      '<div class="inv-meta">' +
+        '<span>' + dateStr + '</span>' +
+        '<span class="inv-total">' + formatNumber(inv.total) + ' روپیه</span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+async function showDetail(id) {
+  const inv = allInvoices.find(x => Number(x.id) === Number(id));
+  if (!inv) return;
+
+  const typeNames = { sale: 'فاکتور فروش', purchase: 'فاکتور خرید', proforma: 'پیش‌فاکتور' };
+  const settlements = { cash: 'نقدی', credit: 'نسیه', installment: 'اقساط', check: 'چک' };
+  const type = inv.type || 'sale';
+  const customer = inv.customer_name || inv.contact_name || '—';
+
+  let html = '<div class="detail-row"><span class="detail-label">نوع</span><span class="detail-value">' + (typeNames[type] || type) + '</span></div>';
+  html += '<div class="detail-row"><span class="detail-label">طرف حساب</span><span class="detail-value">' + customer + '</span></div>';
+  html += '<div class="detail-row"><span class="detail-label">تاریخ</span><span class="detail-value">' + formatDate(inv.invoice_date || inv.created_at) + '</span></div>';
+  html += '<div class="detail-row"><span class="detail-label">نحوه تسویه</span><span class="detail-value">' + (settlements[inv.settlement] || inv.settlement || '—') + '</span></div>';
+  if (inv.notes) {
+    html += '<div class="detail-row"><span class="detail-label">توضیحات</span><span class="detail-value" style="font-size:12px;font-weight:normal">' + inv.notes + '</span></div>';
+  }
+  html += '<div class="detail-row"><span class="detail-label">جمع کل</span><span class="detail-value" style="color:#10b981">' + formatNumber(inv.total) + ' روپیه</span></div>';
+
+  html += '<div style="margin-top:15px;padding-top:10px;border-top:1px solid #2a3a34"><h4 style="font-size:13px;color:#9ca3af;margin-bottom:8px">اقلام:</h4><div id="itemsContainer">در حال بارگذاری...</div></div>';
+
+  document.getElementById('detailContent').innerHTML = html;
+  document.getElementById('detailModal').classList.remove('hidden');
+
+  // بارگذاری اقلام
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/invoice_items?select=*&invoice_id=eq.' + id + '&order=id.asc', {
+      method: 'GET',
+      headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + getToken() }
+    });
+    const items = await res.json();
+    if (Array.isArray(items) && items.length > 0) {
+      document.getElementById('itemsContainer').innerHTML = items.map(it =>
+        '<div class="item-line">' +
+          '<span>' + it.item_name + ' × ' + it.quantity + '</span>' +
+          '<span>' + formatNumber(it.total_price) + ' روپیه</span>' +
+        '</div>'
+      ).join('');
+    } else {
+      document.getElementById('itemsContainer').innerHTML = '<div style="color:#9ca3af;font-size:12px">قلمی ثبت نشده</div>';
+    }
+  } catch (e) {
+    document.getElementById('itemsContainer').innerHTML = '<div style="color:#ef4444;font-size:12px">خطا در بارگذاری اقلام</div>';
+  }
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.add('hidden');
+}
+
+loadInvoices();
+</script>
+</body>
+</html>

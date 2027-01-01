@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامه حسابداری و انبارداری</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1211; color: #fff; font-family: sans-serif; padding-bottom: 80px; }
+  .hidden { display: none !important; }
+  .home-top { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #0f1211; }
+  .top-left { display: flex; align-items: center; gap: 15px; font-size: 20px; }
+  .top-center { display: flex; align-items: center; gap: 8px; }
+  .access-badge { background: #123d32; border: 1px solid #10b981; color: #10b981; padding: 4px 10px; border-radius: 6px; font-size: 11px; }
+  .brand { display: flex; align-items: center; gap: 5px; font-size: 18px; font-weight: bold; }
+  .brand-icon { background: #10b981; color: #0d1211; padding: 3px 6px; border-radius: 5px; font-size: 14px; }
+  .menu-btn { background: #1f2b27; border: none; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 18px; cursor: pointer; }
+  .section-title { font-size: 15px; font-weight: bold; margin: 15px; color: #e5e7eb; }
+  .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 15px; }
+  .quick-item { background: #1a1f1d; border: 1px solid #2a312e; border-radius: 14px; padding: 15px 5px; text-align: center; font-size: 12px; color: #d1d5db; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+  .icon-circle { width: 42px; height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 18px; }
+  .ic-green { background: rgba(16,185,129,0.15); color: #10b981; }
+  .ic-red { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .ic-blue { background: rgba(59,130,246,0.15); color: #3b82f6; }
+  .ic-yellow { background: rgba(245,158,11,0.15); color: #f59e0b; }
+  .ic-gray { background: rgba(156,163,175,0.15); color: #9ca3af; }
+  .ai-card { margin: 20px 15px; background: #12211c; border: 1px solid #10b981; border-radius: 14px; padding: 15px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .ai-text h3 { color: #10b981; font-size: 15px; margin-bottom: 5px; }
+  .ai-text p { font-size: 12px; color: #9ca3af; line-height: 1.5; }
+  .ai-btn { background: #0f5c4a; border: none; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-top: 8px; cursor: pointer; }
+  .ai-robot { font-size: 42px; }
+  .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 15px; }
+  .grid-item { background: #1a1f1d; border: 1px solid #2a312e; border-radius: 12px; padding: 14px 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: #d1d5db; cursor: pointer; }
+  .grid-icon { color: #10b981; font-size: 18px; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #131a18; display: flex; justify-content: space-around; align-items: center; padding: 8px 0; border-top: 1px solid #2a3a34; z-index: 50; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 11px; color: #9ca3af; gap: 4px; cursor: pointer; }
+  .nav-icon { font-size: 20px; }
+  .center-btn { background: #10b981; color: #0d1211; width: 52px; height: 52px; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 10px; font-weight: bold; margin-top: -22px; }
+</style>
+</head>
+<body>
+
+<div class="home-top">
+  <div class="top-left"><span>🔔</span><span>🔍</span></div>
+  <div class="top-center">
+    <span class="access-badge">دسترسی نامحدود</span>
+    <div class="brand"><span class="brand-icon">دایان</span> دایان</div>
+  </div>
+  <button class="menu-btn" onclick="window.location.href='menu.html'">☰</button>
+</div>
+
+<div class="section-title">ثبت سریع</div>
+<div class="quick-grid">
+  <div class="quick-item" onclick="window.location.href='invoice.html'"><div class="icon-circle ic-green">🧾</div><span>فاکتور فروش</span></div>
+  <div class="quick-item" onclick="window.location.href='invoice_purchase.html'"><div class="icon-circle ic-red">📥</div><span>فاکتور خرید</span></div>
+  <div class="quick-item" onclick="window.location.href='proforma.html'"><div class="icon-circle ic-blue">📄</div><span>پیش‌فاکتور</span></div>
+  <div class="quick-item" onclick="window.location.href='income.html'"><div class="icon-circle ic-green">↙️</div><span>پول گرفتم</span></div>
+  <div class="quick-item" onclick="window.location.href='expense.html'"><div class="icon-circle ic-red">↗️</div><span>پول دادم</span></div>
+  <div class="quick-item"><div class="icon-circle ic-green">📩</div><span>دریافت چک</span></div>
+  <div class="quick-item"><div class="icon-circle ic-red">📤</div><span>پرداخت چک</span></div>
+  <div class="quick-item"><div class="icon-circle ic-yellow">📝</div><span>خرج چک</span></div>
+  <div class="quick-item" onclick="window.location.href='settings.html'"><div class="icon-circle ic-gray">⚙️</div><span>تنظیمات</span></div>
+</div>
+
+<div class="ai-card">
+  <div class="ai-text">
+    <h3>دستیار هوشمند</h3>
+    <p>با دسترسی به داده‌های مالی شما، در تصمیم‌گیری همراهتان است.</p>
+    <button class="ai-btn">✨ شروع گفتگو</button>
+  </div>
+  <div class="ai-robot">🤖</div>
+</div>
+
+<div class="section-title">لیست اسناد</div>
+<div class="two-col-grid">
+  <div class="grid-item" onclick="window.location.href='ledger.html'"><span class="grid-icon">📒</span> دفتر حساب</div>
+  <div class="grid-item" onclick="window.location.href='transactions.html'"><span class="grid-icon">🔍</span> تراکنش‌ها</div>
+  <div class="grid-item" onclick="window.location.href='invoices.html'"><span class="grid-icon">🧾</span> فاکتورها</div>
+  <div class="grid-item" onclick="window.location.href='products.html'"><span class="grid-icon">📦</span> محصولات انبار</div>
+  <div class="grid-item"><span class="grid-icon">💳</span> چک‌ها</div>
+  <div class="grid-item" onclick="window.location.href='pricelist.html'"><span class="grid-icon">💰</span> لیست قیمت</div>
+</div>
+
+<div class="section-title">گزارشات</div>
+<div class="two-col-grid">
+  <div class="grid-item" onclick="window.location.href='daily_report.html'"><span class="grid-icon">📊</span> عملکرد روزانه</div>
+  <div class="grid-item" onclick="window.location.href='sales_profit.html'"><span class="grid-icon">📈</span> فروش و سود</div>
+  <div class="grid-item" onclick="window.location.href='warehouse_report.html'"><span class="grid-icon">🏭</span> گزارشات انبار</div>
+  <div class="grid-item"><span class="grid-icon">🏢</span> گزارشات دارایی</div>
+  <div class="grid-item" onclick="window.location.href='general_report.html'"><span class="grid-icon">🗂️</span> گزارش کلی</div>
+  <div class="grid-item" onclick="window.location.href='invoice_profit.html'"><span class="grid-icon">📋</span> سود فاکتورها</div>
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item" onclick="window.location.href='products.html'"><span class="nav-icon">📦</span><span>محصولات</span></div>
+  <div class="nav-item" onclick="window.location.href='transactions.html'"><span class="nav-icon">💵</span><span>تراکنش‌ها</span></div>
+  <div class="center-btn" onclick="window.location.href='home.html'"><span class="nav-icon">🏠</span><span>خانه</span></div>
+  <div class="nav-item" onclick="window.location.href='invoices.html'"><span class="nav-icon">🧾</span><span>فاکتورها</span></div>
+  <div class="nav-item" onclick="window.location.href='ledger.html'"><span class="nav-icon">📒</span><span>دفتر حساب</span></div>
+</div>
+
+<script src="common.js"></script>
+<script>
+if (typeof requireAuth === 'function') { if (!requireAuth()) {} }
+</script>
+</body>
+</html>
