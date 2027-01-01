@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منوی دایان</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1211; color: #fff; font-family: sans-serif; padding-bottom: 30px; }
+  .hidden { display: none !important; }
+
+  /* Overlay */
+  .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 90; }
+
+  /* Side Menu */
+  .side-menu { position: fixed; top: 0; right: 0; width: 85%; max-width: 350px; height: 100%; background: #1a1f1d; z-index: 100; overflow-y: auto; padding: 15px; border-left: 1px solid #2a312e; }
+  
+  .menu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+  .close-btn { background: #2a312e; border: none; color: #fff; width: 36px; height: 36px; border-radius: 8px; font-size: 18px; cursor: pointer; }
+  .brand-logo { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: bold; color: #fff; }
+  .brand-icon { background: #10b981; color: #0d1211; padding: 3px 6px; border-radius: 5px; font-size: 16px; }
+
+  /* Shop Card */
+  .shop-card { background: #12211c; border: 1px solid #10b981; border-radius: 14px; padding: 15px; margin-bottom: 20px; }
+  .shop-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+  .shop-icon { width: 60px; height: 60px; background: #10b981; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 28px; color: #0d1211; }
+  .shop-info h2 { font-size: 16px; color: #fff; margin-bottom: 4px; }
+  .shop-info p { font-size: 12px; color: #9ca3af; }
+  .personal-btn { width: 100%; background: #0f5c4a; border: none; color: #fff; padding: 12px; border-radius: 8px; font-size: 13px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
+
+  /* Section Title */
+  .section-title { font-size: 12px; color: #9ca3af; margin: 15px 0 8px; }
+
+  /* Menu Items */
+  .menu-item { background: #2a312e; border: 1px solid #334; border-radius: 10px; padding: 12px 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .menu-item.active { background: #0f5c4a; border-color: #10b981; }
+  .menu-item .right { display: flex; align-items: center; gap: 10px; }
+  .menu-item .icon { font-size: 20px; color: #10b981; }
+  .menu-item .arrow { font-size: 16px; color: #9ca3af; }
+  .menu-item .label { font-size: 14px; color: #e5e7eb; }
+
+  /* Segmented Control */
+  .seg { display: flex; background: #1a1f1d; border-radius: 8px; padding: 3px; gap: 4px; }
+  .seg-item { padding: 6px 12px; border-radius: 6px; font-size: 12px; color: #9ca3af; cursor: pointer; }
+  .seg-item.active { background: #0f5c4a; color: #10b981; font-weight: bold; }
+
+  /* Badge */
+  .badge-red { background: rgba(239,68,68,0.2); color: #ef4444; padding: 4px 10px; border-radius: 20px; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<div class="overlay" onclick="window.location.href='home.html'"></div>
+
+<div class="side-menu">
+  <div class="menu-header">
+    <button class="close-btn" onclick="window.location.href='home.html'">✕</button>
+    <div class="brand-logo"><span class="brand-icon">دایان</span> دایان</div>
+  </div>
+
+  <!-- Shop Card -->
+  <div class="shop-card">
+    <div class="shop-card-top">
+      <div class="shop-info">
+        <h2>عبدالمنان</h2>
+        <p>فروشگاه غذا ، خوراکی ، کشاورزی</p>
+      </div>
+      <div class="shop-icon">🛍️</div>
+    </div>
+    <button class="personal-btn">⇄ رفتن به حسابداری شخصی</button>
+  </div>
+
+  <div class="section-title">مدیریت</div>
+
+  <div class="menu-item">
+    <div class="right"><span class="icon">📱</span><span class="label">ورود پیش فرض</span></div>
+    <div class="seg">
+      <div class="seg-item active">کسب‌وکار</div>
+      <div class="seg-item">شخصی</div>
+    </div>
+  </div>
+
+  <div class="menu-item">
+    <div class="right"><span class="icon">✅</span><span class="label">مدیریت نقش‌ها و اعضا</span></div>
+    <span class="arrow">‹</span>
+  </div>
+
+  <div class="menu-item active">
+    <div class="right"><span class="icon">✨</span><span class="label">دستیار هوشمند</span></div>
+    <span class="arrow">‹</span>
+  </div>
+
+  <!-- واحد پول: روپیه پاکستان -->
+  <div class="menu-item">
+    <div class="right"><span class="icon">💲</span><span class="label">واحد پول</span></div>
+    <div class="seg">
+      <div class="seg-item active">روپیه پاکستان</div>
+    </div>
+  </div>
+
+  <div class="menu-item">
+    <div class="right"><span class="icon">🎨</span><span class="label">تم برنامه</span></div>
+    <div class="seg">
+      <div class="seg-item active">🌙</div>
+      <div class="seg-item">☀️</div>
+    </div>
+  </div>
+
+  <div class="menu-item">
+    <div class="right"><span class="icon">👑</span><span class="label">اشتراک</span></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="badge-red">غیر فعال</span>
+      <span class="arrow">‹</span>
+    </div>
+  </div>
+
+  <div class="menu-item" onclick="window.location.href='settings.html'">
+    <div class="right"><span class="icon">⚙️</span><span class="label">تنظیمات</span></div>
+    <span class="arrow">‹</span>
+  </div>
+
+  <div class="section-title">سایر</div>
+
+  <div class="menu-item">
+    <div class="right"><span class="icon">🎧</span><span class="label">ارتباط با پشتیبانی</span></div>
+    <span class="arrow">‹</span>
+  </div>
+</div>
+
+</body>
+</html>

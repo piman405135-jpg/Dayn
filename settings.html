@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تنظیمات فروشگاه</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0d1211; color: #fff; font-family: sans-serif; padding-bottom: 90px; }
+  .hidden { display: none !important; }
+  .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; background: #131a18; }
+  .header h1 { font-size: 16px; }
+  .icon-btn { background: #1f2b27; border: none; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 18px; cursor: pointer; }
+  .form-group { padding: 0 15px; margin-bottom: 14px; }
+  label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
+  input, select, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334; background: #1a2421; color: #fff; font-size: 14px; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 15px; border-bottom: 1px solid #2a3a34; font-size: 13px; color: #d1d5db; }
+  .toggle { width: 40px; height: 22px; background: #334; border-radius: 20px; position: relative; cursor: pointer; flex-shrink: 0; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: 0.3s; }
+  .toggle.active { background: #10b981; }
+  .toggle.active::after { left: 21px; }
+  .btn-save { margin: 20px 15px; width: calc(100% - 30px); padding: 14px; border-radius: 10px; border: none; background: #10b981; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .section-title { font-size: 14px; font-weight: bold; margin: 20px 15px 10px; }
+  .msg { text-align: center; color: #10b981; font-size: 13px; margin: 10px; }
+  .err { text-align: center; color: #ef4444; font-size: 13px; margin: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>تنظیمات فروشگاه</h1>
+  <button class="icon-btn" onclick="window.location.href='home.html'">→</button>
+</div>
+
+<div class="section-title">اطلاعات فروشگاه</div>
+<div class="form-group"><label>نام فروشگاه *</label><input type="text" id="shopName" placeholder="نام فروشگاه"></div>
+<div class="form-group"><label>دسته‌بندی</label>
+  <select id="shopCategory">
+    <option value="">انتخاب کنید</option>
+    <option value="غذا ، خوراکی ، کشاورزی">غذا ، خوراکی ، کشاورزی</option>
+    <option value="پوشاک">پوشاک</option>
+    <option value="الکترونیک">الکترونیک</option>
+    <option value="سایر">سایر</option>
+  </select>
+</div>
+<div class="form-group"><label>شماره تماس</label><input type="text" id="shopPhone"></div>
+<div class="form-group"><label>آدرس</label><input type="text" id="shopAddress"></div>
+<div class="form-group"><label>توضیحات پیش‌فرض فاکتور</label><textarea id="invoiceDesc" rows="3"></textarea></div>
+
+<div class="toggle-row" onclick="toggleOption('showDesc', this)"><span>نمایش توضیحات در فاکتور</span><div class="toggle" id="showDescToggle"></div></div>
+<div class="toggle-row" onclick="toggleOption('showStamp', this)"><span>نمایش مهر و امضا</span><div class="toggle" id="showStampToggle"></div></div>
+
+<button class="btn-save" id="saveBtn" onclick="saveSettings()">💾 ذخیره تغییرات</button>
+<div class="msg" id="msg"></div>
+<div class="err" id="err"></div>
+
+<script src="common.js"></script>
+<script>
+if (typeof requireAuth === 'function') { if (!requireAuth()) {} }
+const userId = getUserIdSync();
+let settingsId = null;
+let showDesc = false, showStamp = false;
+
+function toggleOption(key, el) {
+  const t = el.querySelector('.toggle');
+  t.classList.toggle('active');
+  if (key === 'showDesc') showDesc = t.classList.contains('active');
+  if (key === 'showStamp') showStamp = t.classList.contains('active');
+}
+
+// ★★★ اصلاح: هنگام بارگذاری، اگر رکورد پیدا شد، مطمئن شو settingsId درست مقداردهی شود ★★★
+async function loadSettings() {
+  try {
+    const data = await sbFetch('/rest/v1/settings?select=*&user_id=eq.' + userId);
+    if (Array.isArray(data) && data.length > 0) {
+      const s = data[0];
+      settingsId = s.id;   // نکته کلیدی: ذخیره درست id
+      document.getElementById('shopName').value = s.shop_name || '';
+      document.getElementById('shopCategory').value = s.shop_category || '';
+      document.getElementById('shopPhone').value = s.shop_phone || '';
+      document.getElementById('shopAddress').value = s.shop_address || '';
+      document.getElementById('invoiceDesc').value = s.invoice_description || '';
+      showDesc = !!s.show_invoice_description;
+      showStamp = !!s.show_stamp;
+      document.getElementById('showDescToggle').classList.toggle('active', showDesc);
+      document.getElementById('showStampToggle').classList.toggle('active', showStamp);
+    }
+  } catch (e) { console.warn('خطا در بارگذاری تنظیمات:', e); }
+}
+
+// ★★★ اصلاح: قبل از ذخیره، فعالانه بررسی کن که به‌روزرسانی است یا درج ★★★
+async function saveSettings() {
+  const msg = document.getElementById('msg');
+  const err = document.getElementById('err');
+  const btn = document.getElementById('saveBtn');
+  msg.innerText = ''; err.innerText = '';
+
+  const shopName = document.getElementById('shopName').value.trim();
+  if (!shopName) { err.innerText = 'نام فروشگاه را وارد کنید!'; return; }
+
+  btn.disabled = true; btn.innerText = 'در حال ذخیره...';
+
+  try {
+    // ۱. ابتدا بررسی کن آیا رکوردی وجود دارد (بدون وابستگی به settingsId سراسری، برای جلوگیری کامل از شرایط رقابتی)
+    const existing = await sbFetch('/rest/v1/settings?select=id&user_id=eq.' + userId);
+    let isUpdate = Array.isArray(existing) && existing.length > 0;
+    if (isUpdate) settingsId = existing[0].id;
+
+    const payload = {
+      user_id: userId,
+      shop_name: shopName,
+      shop_category: document.getElementById('shopCategory').value,
+      shop_phone: document.getElementById('shopPhone').value.trim(),
+      shop_address: document.getElementById('shopAddress').value.trim(),
+      invoice_description: document.getElementById('invoiceDesc').value.trim(),
+      show_invoice_description: showDesc,
+      show_stamp: showStamp
+    };
+
+    if (isUpdate && settingsId) {
+      // به‌روزرسانی با PATCH
+      await sbFetch('/rest/v1/settings?id=eq.' + settingsId, { method: 'PATCH', body: payload });
+    } else {
+      // درج با POST
+      const res = await sbFetch('/rest/v1/settings', { method: 'POST', body: payload });
+      if (Array.isArray(res) && res[0]) settingsId = res[0].id;
+    }
+
+    btn.disabled = false; btn.innerText = '💾 ذخیره تغییرات';
+    msg.innerText = 'تنظیمات با موفقیت ذخیره شد!';
+
+  } catch (e) {
+    btn.disabled = false; btn.innerText = '💾 ذخیره تغییرات';
+    err.innerText = 'خطا: ' + e.message;
+  }
+}
+
+loadSettings();
+</script>
+</body>
+</html>
